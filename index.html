@@ -65,7 +65,7 @@ footer{text-align:center;padding:45px 15px 28px}
 (()=>{
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage'),clip=document.getElementById('clip');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
-const themeVolume=.68;let index=0,playing=false,switching=false,slideTimer=null,raf=null,fadeTimer=null;
+const themeVolume=.68;let index=0,playing=false,switching=false,slideTimer=null,raf=null,fadeTimer=null,fadeInActive=false;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',audio:true,label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:3800,label:'Uma lembrança para guardar'},
@@ -76,7 +76,7 @@ const playlist=[
  {type:'video',src:'assets/0172af88-6529-4070-bec4-8b6275ac8855.mov',audio:false,label:'Mais um capítulo'},
  {type:'image',src:'assets/8e3c0278-ae7a-4f81-9f52-4975489e262f.jpeg',duration:3800,label:'Uma história construída juntos'}
 ];
-function setMusic(){music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
+function setMusic(){if(music.paused&&playing)music.play().catch(()=>{});if(!fadeInActive)music.volume=themeVolume}\nfunction fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const duration=4200,started=Date.now();fadeTimer=setInterval(()=>{const progress=Math.min(1,(Date.now()-started)/duration);music.volume=themeVolume*progress;if(progress>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
 function stopSlide(){clearTimeout(slideTimer);cancelAnimationFrame(raf);switching=true;clip.pause();switching=false}
 function updateProgress(){if(!playing)return;if(!clip.paused&&Number.isFinite(clip.duration)&&clip.duration){bar.style.width=(clip.currentTime/clip.duration*100)+'%';raf=requestAnimationFrame(updateProgress)}}
 function showItem(){
