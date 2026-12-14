@@ -97,7 +97,6 @@ function showItem(){
 function nextItem(){if(!playing)return;index++;if(index>=playlist.length){playing=false;stopSlide();setMusic();toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}showItem()}
 clip.addEventListener('ended',nextItem);
 clip.addEventListener('timeupdate',()=>{if(clip.duration)bar.style.width=(clip.currentTime/clip.duration*100)+'%'});
-clip.addEventListener('pause',()=>{if(playing&&!switching&&clip.currentTime>0&&!clip.ended){playing=false;clearTimeout(slideTimer);toggle.textContent='Continuar';setMusic(themeVolume)}});
 clip.addEventListener('play',()=>{if(playing){toggle.textContent='Pausar';setMusic();updateProgress()}});
 document.getElementById('start').addEventListener('click',async()=>{
  gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';
