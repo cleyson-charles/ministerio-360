@@ -59,10 +59,10 @@ footer{text-align:center;padding:45px 15px 28px}
 <section><div class="eyebrow">A nossa trilha</div><h2>A música que acompanha essa história.</h2>
 <p class="intro">Uma canção acompanha esta viagem pelas lembranças. Entre fotos, vídeos e sorrisos, cada instante nos faz reviver um pouco de tudo o que compartilhamos.</p>
 <div class="thanks-video">
-<div class="eyebrow">Uma mensagem especial</div><h2>Uma homenagem a todos vocês.</h2>
+<div class="eyebrow">Uma mensagem especial</div><h2>Uma mensagem de agradecimento ao Ministério 360.</h2>
 <p class="intro">Porque toda história bonita merece ser celebrada — e todo caminho compartilhado merece um agradecimento especial.</p>
 <video id="thanksVideo" class="thanks-player" controls playsinline preload="metadata" poster="">
-<source src="assets/video-agradecimento.mp4" type="video/mp4">
+<source src="assets/IMG_3330_audio_amplificado.mov" type="video/quicktime">
 Seu navegador não conseguiu carregar o vídeo.
 </video>
 <p class="video-note">Com carinho, para fazer parte desta lembrança.</p>
@@ -78,7 +78,7 @@ Seu navegador não conseguiu carregar o vídeo.
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
 const thanksVideo=document.getElementById('thanksVideo');
-const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0;
+const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:4200,label:'Uma lembrança para guardar'},
@@ -122,8 +122,17 @@ toggle.addEventListener('click',()=>{
  else{playing=false;clearTimeout(slideTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();else if(activeMedia&&activeMedia.tagName==='IMG')photoElapsed=Date.now()-photoStarted;toggle.textContent='Continuar'}
 });
 next.addEventListener('click',()=>{if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{})}nextItem()});
-thanksVideo.addEventListener('play',()=>{music.volume=.12;if(music.paused)music.play().catch(()=>{})});
-function restoreTheme(){music.volume=themeVolume}
+function rampMusic(target,duration=700){
+ clearInterval(musicRampTimer);
+ const startVolume=music.volume,startTime=Date.now();
+ musicRampTimer=setInterval(()=>{
+  const progress=Math.min(1,(Date.now()-startTime)/duration);
+  music.volume=startVolume+(target-startVolume)*progress;
+  if(progress>=1){clearInterval(musicRampTimer);music.volume=target}
+ },40);
+}
+thanksVideo.addEventListener('play',()=>{rampMusic(.12)});
+function restoreTheme(){rampMusic(themeVolume)}
 thanksVideo.addEventListener('pause',restoreTheme);thanksVideo.addEventListener('ended',restoreTheme);
 function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
 document.getElementById('finish').addEventListener('click',stopEverything);
