@@ -94,7 +94,7 @@ const playlist=[
  {type:'image',src:'assets/13feb4be-4416-43fc-853d-c892c1fe83f0.jpeg',duration:6500,label:'Nossa história, todos juntos'}
 ];
 function setMusic(){if(!fadeInActive)music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
-function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const start=Date.now(),duration=4200;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
+function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
 function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause()}
 function updatePhotoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='IMG')return;const elapsed=Date.now()-photoStarted;bar.style.width=Math.min(100,elapsed/playlist[index].duration*100)+'%';if(elapsed>=playlist[index].duration){nextItem();return}slideTimer=setTimeout(updatePhotoProgress,80)}
 function updateVideoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='VIDEO')return;if(Number.isFinite(activeMedia.duration)&&activeMedia.duration>0)bar.style.width=(activeMedia.currentTime/activeMedia.duration*100)+'%';if(!activeMedia.paused)slideTimer=setTimeout(updateVideoProgress,100)}
@@ -115,7 +115,7 @@ function showItem(){
 function nextItem(){if(!playing)return;if(index>=playlist.length-1){playing=false;stopCurrent();setMusic();toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}index++;showItem()}
 function startCurrent(){if(!activeMedia){showItem();return}if(activeMedia.tagName==='VIDEO'){activeMedia.play().then(updateVideoProgress).catch(()=>{})}else{photoStarted=Date.now()-photoElapsed;updatePhotoProgress()}}
 document.getElementById('start').addEventListener('click',()=>{
- gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';music.volume=0;const p=music.play();fadeInMusic();showItem();p.catch(()=>{document.getElementById('status').textContent='Toque em Continuar para iniciar a trilha.'});
+ gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';music.volume=0;fadeInMusic();showItem();
 });
 toggle.addEventListener('click',()=>{
  if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{});if(index>=playlist.length-1){index=0;showItem()}else startCurrent()}
@@ -131,7 +131,7 @@ function rampMusic(target,duration=700){
   if(progress>=1){clearInterval(musicRampTimer);music.volume=target}
  },40);
 }
-thanksVideo.addEventListener('play',()=>{rampMusic(.12)});
+thanksVideo.addEventListener('play',()=>{if(music.paused){music.volume=.12;music.play().then(()=>rampMusic(.28)).catch(()=>{})}else{rampMusic(.28)}});
 function restoreTheme(){rampMusic(themeVolume)}
 thanksVideo.addEventListener('pause',restoreTheme);thanksVideo.addEventListener('ended',restoreTheme);
 function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
