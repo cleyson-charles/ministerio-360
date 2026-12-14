@@ -85,7 +85,7 @@ const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=nul
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:4200,label:'Uma lembrança para guardar'},
- {type:'video',src:'assets/b81fa044-356b-4bbd-8de3-8ea58e1f6dc6.mov',label:'Música e amizade'},
+ {type:'video',src:'assets/c43c8c25-eb49-425a-9771-2c11edba35d4.mov',label:'Um último momento da nossa caminhada'},
  {type:'video',src:'assets/0fe5e1b3-8332-4e95-baff-662ed47ce2ba.mov',label:'Um registro especial'},
  {type:'image',src:'assets/a17d5f67-4383-4e25-a608-be60f1e2819b.jpeg',duration:4200,label:'Momentos que ficam'},
  {type:'video',src:'assets/a3bb0113-23c8-4fd5-a026-278dc6da8822.mov',label:'Nossa caminhada'},
@@ -113,8 +113,9 @@ const playlist=[
  {type:'image',src:'assets/47302dd2-4316-45cb-bac5-5752f6e66cd0.jpeg',duration:4200,label:'Mais uma lembrança da nossa jornada'},
  {type:'image',src:'assets/e09c45c7-91c2-4526-9770-ba1353f54af2.jpeg',duration:4200,label:'Mais uma lembrança da nossa jornada'},
  {type:'image',src:'assets/e23d00a3-6856-433e-ac18-6274cedee18b.jpeg',duration:4200,label:'Mais uma lembrança da nossa jornada'},
- {type:'video',src:'assets/c43c8c25-eb49-425a-9771-2c11edba35d4.mov',label:'Um último momento da nossa caminhada'},
+ {type:'video',src:'assets/b81fa044-356b-4bbd-8de3-8ea58e1f6dc6.mov',label:'Música e amizade'},
  {type:'image',src:'assets/13feb4be-4416-43fc-853d-c892c1fe83f0.jpeg',duration:6500,label:'Nossa história, todos juntos'}
+
 ];
 function setMusic(){if(!fadeInActive){const level=speechAudioActive ? .012 : themeVolume;if(musicGain)musicGain.gain.value=level;else music.volume=level}if(music.paused&&playing)music.play().catch(()=>{})}
 function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);const level=speechAudioActive ? .012 : themeVolume*p;if(musicGain)musicGain.gain.value=level;else music.volume=level;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;if(musicGain)musicGain.gain.value=speechAudioActive ? .012 : themeVolume;else music.volume=speechAudioActive ? .012 : themeVolume}},50)}
