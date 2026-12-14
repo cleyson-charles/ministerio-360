@@ -111,9 +111,26 @@ footer{text-align:center;padding:48px 15px 30px}
   journey.hidden=false;gate.hidden=true;window.scrollTo(0,0);
   try{await music.play()}catch(e){status.textContent='Toque no controle de áudio do navegador para ouvir a trilha.'}
  });
+ const themeVolume=0.72;
+ const duckedVolume=0.16;
+ music.volume=themeVolume;
  document.querySelectorAll('video').forEach(v=>{
-  v.addEventListener('play',()=>music.pause());
-  v.addEventListener('ended',()=>music.play().catch(()=>{}));
+  const hasOriginalAudio=v.dataset.hasAudio==='true';
+  const restoreTheme=()=>{
+   music.volume=themeVolume;
+   if(music.paused && !journey.hidden) music.play().catch(()=>{});
+  };
+  v.addEventListener('play',()=>{
+   if(hasOriginalAudio){
+    music.volume=duckedVolume;
+    if(music.paused) music.play().catch(()=>{});
+   }
+  });
+  v.addEventListener('pause',()=>{
+   if(hasOriginalAudio) restoreTheme();
+  });
+  v.addEventListener('ended',restoreTheme);
+  v.addEventListener('error',restoreTheme);
  });
 })();
 </script>
