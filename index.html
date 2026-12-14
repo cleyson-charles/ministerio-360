@@ -81,7 +81,7 @@ Seu navegador não conseguiu carregar o vídeo.
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
 const thanksVideo=document.getElementById('thanksVideo');
-const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null,audioContext=null,musicGain=null,musicSource=null,musicShouldRun=false,endingTimer=null;
+const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null,audioContext=null,musicGain=null,musicSource=null,musicShouldRun=false,endingTimer=null,speechAudioActive=false;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:4200,label:'Uma lembrança para guardar'},
@@ -96,8 +96,8 @@ const playlist=[
  {type:'video',src:'assets/c43c8c25-eb49-425a-9771-2c11edba35d4.mov',label:'Um último momento da nossa caminhada'},
  {type:'image',src:'assets/13feb4be-4416-43fc-853d-c892c1fe83f0.jpeg',duration:6500,label:'Nossa história, todos juntos'}
 ];
-function setMusic(){if(!fadeInActive){if(musicGain)musicGain.gain.value=themeVolume;else music.volume=themeVolume}if(music.paused&&playing)music.play().catch(()=>{})}
-function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);if(musicGain)musicGain.gain.value=themeVolume*p;else music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;if(musicGain)musicGain.gain.value=themeVolume;else music.volume=themeVolume}},50)}
+function setMusic(){if(!fadeInActive){const level=speechAudioActive?.055:themeVolume;if(musicGain)musicGain.gain.value=level;else music.volume=level}if(music.paused&&playing)music.play().catch(()=>{})}
+function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);const level=speechAudioActive?.055:themeVolume*p;if(musicGain)musicGain.gain.value=level;else music.volume=level;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;if(musicGain)musicGain.gain.value=speechAudioActive?.055:themeVolume;else music.volume=speechAudioActive?.055:themeVolume}},50)}
 function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause()}
 function updatePhotoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='IMG')return;const elapsed=Date.now()-photoStarted;bar.style.width=Math.min(100,elapsed/playlist[index].duration*100)+'%';if(elapsed>=playlist[index].duration){nextItem();return}slideTimer=setTimeout(updatePhotoProgress,80)}
 function updateVideoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='VIDEO')return;if(Number.isFinite(activeMedia.duration)&&activeMedia.duration>0)bar.style.width=(activeMedia.currentTime/activeMedia.duration*100)+'%';if(!activeMedia.paused)slideTimer=setTimeout(updateVideoProgress,100)}
@@ -152,6 +152,7 @@ function keepThemeRunning(){
 
 thanksVideo.addEventListener('play',()=>{
  musicShouldRun=true;
+ speechAudioActive=true;
  // Cancela qualquer fade-in anterior da retrospectiva para evitar picos na trilha.
  clearInterval(fadeTimer);
  fadeInActive=false;
@@ -181,6 +182,7 @@ thanksVideo.addEventListener('click',()=>{
 thanksVideo.addEventListener('pause',()=>{if(!thanksVideo.ended){thanksToggle.textContent='▶ Continuar mensagem'}});
 thanksVideo.addEventListener('ended',()=>{
  // A trilha só volta a subir depois que a fala termina.
+ speechAudioActive=false;
  rampMusic(themeVolume,5200);
  thanksToggle.textContent='↻ Rever mensagem';
  thanksVideo.classList.add('closing');
