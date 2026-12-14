@@ -21,9 +21,11 @@ main{max-width:960px;margin:auto;padding:24px 22px}.hero{position:relative;min-h
 .hero-content{position:relative;z-index:1;max-width:650px}.hero h1{font-size:clamp(58px,12vw,100px);margin:22px 0}.subtitle{max-width:430px}
 section{padding:48px 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(32px,6vw,52px);font-weight:400;line-height:1.08;margin:16px 0}.intro{max-width:680px}
 .memory{margin:25px 0 0;background:#08090a;border:1px solid #34363a;border-radius:10px;overflow:hidden;position:relative}
-.stage{height:min(68vh,650px);min-height:340px;display:grid;place-items:center;background:#050506;opacity:1;transition:opacity .42s ease}
-.stage.fade{opacity:0}.stage video,.stage img{width:100%;height:100%;max-height:650px;object-fit:contain;background:#050506;display:block}
-.stage img{object-fit:contain}.memory-meta{display:flex;justify-content:space-between;gap:12px;padding:13px 15px 5px;font:12px Arial,sans-serif;color:var(--muted)}
+.stage{height:min(68vh,650px);min-height:340px;position:relative;display:block;overflow:hidden;background:#050506;isolation:isolate}
+.stage .media-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050506;opacity:0;transform:scale(1.018);transition:opacity .85s ease,transform 1.15s ease;will-change:opacity,transform}
+.stage .media-layer.active{opacity:1;transform:scale(1)}
+.stage img.media-layer{object-fit:contain}
+@media(prefers-reduced-motion:reduce){.stage .media-layer{transition:opacity .25s ease,transform .25s ease}}.memory-meta{display:flex;justify-content:space-between;gap:12px;padding:13px 15px 5px;font:12px Arial,sans-serif;color:var(--muted)}
 .progress{height:3px;background:#34363a;margin:10px 15px 0;border-radius:3px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .15s linear}
 .controls{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 12px 16px}.controls button{border:1px solid #777064;background:#1b1d20;color:var(--ink);border-radius:30px;padding:10px 17px;font:13px Arial,sans-serif}
 .message{max-width:680px}.quote{font-size:clamp(23px,4vw,34px);line-height:1.45;color:#e8dfd1}
@@ -63,53 +65,46 @@ footer{text-align:center;padding:45px 15px 28px}
 </main></div>
 <script>
 (()=>{
-const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage'),clip=document.getElementById('clip');
+const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
-const themeVolume=.68;let index=0,playing=false,switching=false,slideTimer=null,raf=null,fadeTimer=null,fadeInActive=false;
+const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0;
 const playlist=[
- {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',audio:true,label:'Um momento da nossa jornada'},
- {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:3800,label:'Uma lembrança para guardar'},
- {type:'video',src:'assets/b81fa044-356b-4bbd-8de3-8ea58e1f6dc6.mov',audio:false,label:'Música e amizade'},
- {type:'video',src:'assets/0fe5e1b3-8332-4e95-baff-662ed47ce2ba.mov',audio:true,label:'Um registro especial'},
- {type:'image',src:'assets/a17d5f67-4383-4e25-a608-be60f1e2819b.jpeg',duration:3800,label:'Momentos que ficam'},
- {type:'video',src:'assets/a3bb0113-23c8-4fd5-a026-278dc6da8822.mov',audio:false,label:'Nossa caminhada'},
- {type:'video',src:'assets/0172af88-6529-4070-bec4-8b6275ac8855.mov',audio:false,label:'Mais um capítulo'},
- {type:'image',src:'assets/8e3c0278-ae7a-4f81-9f52-4975489e262f.jpeg',duration:3800,label:'Uma história construída juntos'}
+ {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
+ {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:4200,label:'Uma lembrança para guardar'},
+ {type:'video',src:'assets/b81fa044-356b-4bbd-8de3-8ea58e1f6dc6.mov',label:'Música e amizade'},
+ {type:'video',src:'assets/0fe5e1b3-8332-4e95-baff-662ed47ce2ba.mov',label:'Um registro especial'},
+ {type:'image',src:'assets/a17d5f67-4383-4e25-a608-be60f1e2819b.jpeg',duration:4200,label:'Momentos que ficam'},
+ {type:'video',src:'assets/a3bb0113-23c8-4fd5-a026-278dc6da8822.mov',label:'Nossa caminhada'},
+ {type:'video',src:'assets/0172af88-6529-4070-bec4-8b6275ac8855.mov',label:'Mais um capítulo'},
+ {type:'image',src:'assets/8e3c0278-ae7a-4f81-9f52-4975489e262f.jpeg',duration:4200,label:'Uma história construída juntos'}
 ];
-function setMusic(){if(music.paused&&playing)music.play().catch(()=>{});if(!fadeInActive)music.volume=themeVolume}
-function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const duration=4200,started=Date.now();fadeTimer=setInterval(()=>{const progress=Math.min(1,(Date.now()-started)/duration);music.volume=themeVolume*progress;if(progress>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
-function stopSlide(){clearTimeout(slideTimer);cancelAnimationFrame(raf);switching=true;clip.pause();switching=false}
-function updateProgress(){if(!playing)return;if(!clip.paused&&Number.isFinite(clip.duration)&&clip.duration){bar.style.width=(clip.currentTime/clip.duration*100)+'%';raf=requestAnimationFrame(updateProgress)}}
+function setMusic(){if(!fadeInActive)music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
+function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const start=Date.now(),duration=4200;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
+function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO'){activeMedia.pause();activeMedia.removeAttribute('src');activeMedia.load()}}
+function updatePhotoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='IMG')return;const elapsed=Date.now()-photoStarted;bar.style.width=Math.min(100,elapsed/playlist[index].duration*100)+'%';if(elapsed>=playlist[index].duration){nextItem();return}slideTimer=setTimeout(updatePhotoProgress,80)}
+function updateVideoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='VIDEO')return;if(Number.isFinite(activeMedia.duration)&&activeMedia.duration>0)bar.style.width=(activeMedia.currentTime/activeMedia.duration*100)+'%';if(!activeMedia.paused)slideTimer=setTimeout(updateVideoProgress,100)}
 function showItem(){
- stopSlide();const item=playlist[index];stage.classList.add('fade');
- setTimeout(()=>{
-  stage.replaceChildren();bar.style.width='0%';counter.textContent=(index+1)+' / '+playlist.length+' · '+item.label;
-  if(item.type==='video'){
-   clip.removeAttribute('src');clip.src=item.src;clip.controls=false;clip.playsInline=true;clip.preload='auto';clip.muted=true;clip.volume=0;stage.appendChild(clip);
-   setMusic();
-   if(playing){clip.play().then(()=>updateProgress()).catch(()=>{toggle.textContent='Reproduzir';playing=false;document.getElementById('status').textContent='Toque em Reproduzir para continuar a retrospectiva.'})}
-  }else{
-   setMusic();const img=document.createElement('img');img.src=item.src;img.alt=item.label;stage.appendChild(img);
-   if(playing){let elapsed=0;const start=Date.now();const tick=()=>{if(!playing)return;elapsed=Date.now()-start;bar.style.width=Math.min(100,elapsed/item.duration*100)+'%';if(elapsed>=item.duration)nextItem();else slideTimer=setTimeout(tick,100)};tick()}
-  }
-  stage.classList.remove('fade');
- },420);
+ stopCurrent();const item=playlist[index],old=activeMedia;bar.style.width='0%';counter.textContent=(index+1)+' / '+playlist.length+' · '+item.label;
+ let media;
+ if(item.type==='video'){
+  media=document.createElement('video');media.src=item.src;media.muted=true;media.defaultMuted=true;media.volume=0;media.playsInline=true;media.setAttribute('playsinline','');media.setAttribute('webkit-playsinline','');media.preload='auto';media.className='media-layer';media.addEventListener('ended',nextItem,{once:true});media.addEventListener('error',()=>{if(playing)nextItem()},{once:true});
+ }else{
+  media=document.createElement('img');media.src=item.src;media.alt=item.label;media.className='media-layer';
+ }
+ stage.appendChild(media);activeMedia=media;setMusic();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>media.classList.add('active')));
+ if(old&&old!==media){old.classList.remove('active');transitionTimer=setTimeout(()=>{if(old.parentNode===stage)old.remove()},transitionMs+100)}
+ if(playing&&item.type==='video'){media.play().then(updateVideoProgress).catch(()=>{toggle.textContent='Reproduzir';playing=false;document.getElementById('status').textContent='Toque em Continuar para retomar a retrospectiva.'})}
+ else if(playing&&item.type==='image'){photoStarted=Date.now();photoElapsed=0;updatePhotoProgress()}
 }
-function nextItem(){if(!playing)return;index++;if(index>=playlist.length){playing=false;stopSlide();setMusic();toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}showItem()}
-clip.addEventListener('ended',nextItem);
-clip.addEventListener('timeupdate',()=>{if(clip.duration)bar.style.width=(clip.currentTime/clip.duration*100)+'%'});
-clip.addEventListener('play',()=>{if(playing){toggle.textContent='Pausar';setMusic();updateProgress()}});
+function nextItem(){if(!playing)return;if(index>=playlist.length-1){playing=false;stopCurrent();setMusic();toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}index++;showItem()}
+function startCurrent(){if(!activeMedia){showItem();return}if(activeMedia.tagName==='VIDEO'){activeMedia.play().then(updateVideoProgress).catch(()=>{})}else{photoStarted=Date.now()-photoElapsed;updatePhotoProgress()}}
 document.getElementById('start').addEventListener('click',()=>{
- gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';
- music.volume=0;
- const startPromise=music.play();
- fadeInMusic();
- showItem();
- startPromise.catch(()=>{document.getElementById('status').textContent='Toque em Reproduzir para iniciar a trilha.'});
+ gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';music.volume=0;const p=music.play();fadeInMusic();showItem();p.catch(()=>{document.getElementById('status').textContent='Toque em Continuar para iniciar a trilha.'});
 });
-toggle.addEventListener('click',async()=>{
- if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{});const item=playlist[index];if(item.type==='video'){if(clip.ended)clip.currentTime=0;clip.play().catch(()=>{})}else showItem()}
- else{playing=false;stopSlide();setMusic(themeVolume);toggle.textContent='Continuar'}
+toggle.addEventListener('click',()=>{
+ if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{});if(index>=playlist.length-1){index=0;showItem()}else startCurrent()}
+ else{playing=false;clearTimeout(slideTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();else if(activeMedia&&activeMedia.tagName==='IMG')photoElapsed=Date.now()-photoStarted;toggle.textContent='Continuar'}
 });
 next.addEventListener('click',()=>{if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{})}nextItem()});
 })();
