@@ -96,8 +96,8 @@ const playlist=[
  {type:'video',src:'assets/c43c8c25-eb49-425a-9771-2c11edba35d4.mov',label:'Um último momento da nossa caminhada'},
  {type:'image',src:'assets/13feb4be-4416-43fc-853d-c892c1fe83f0.jpeg',duration:6500,label:'Nossa história, todos juntos'}
 ];
-function setMusic(){if(!fadeInActive){const level=speechAudioActive ? .055 : themeVolume;if(musicGain)musicGain.gain.value=level;else music.volume=level}if(music.paused&&playing)music.play().catch(()=>{})}
-function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);const level=speechAudioActive ? .055 : themeVolume*p;if(musicGain)musicGain.gain.value=level;else music.volume=level;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;if(musicGain)musicGain.gain.value=speechAudioActive ? .055 : themeVolume;else music.volume=speechAudioActive ? .055 : themeVolume}},50)}
+function setMusic(){if(!fadeInActive){const level=speechAudioActive ? .012 : themeVolume;if(musicGain)musicGain.gain.value=level;else music.volume=level}if(music.paused&&playing)music.play().catch(()=>{})}
+function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);const level=speechAudioActive ? .012 : themeVolume*p;if(musicGain)musicGain.gain.value=level;else music.volume=level;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;if(musicGain)musicGain.gain.value=speechAudioActive ? .012 : themeVolume;else music.volume=speechAudioActive ? .012 : themeVolume}},50)}
 function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause()}
 function updatePhotoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='IMG')return;const elapsed=Date.now()-photoStarted;bar.style.width=Math.min(100,elapsed/playlist[index].duration*100)+'%';if(elapsed>=playlist[index].duration){nextItem();return}slideTimer=setTimeout(updatePhotoProgress,80)}
 function updateVideoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='VIDEO')return;if(Number.isFinite(activeMedia.duration)&&activeMedia.duration>0)bar.style.width=(activeMedia.currentTime/activeMedia.duration*100)+'%';if(!activeMedia.paused)slideTimer=setTimeout(updateVideoProgress,100)}
@@ -159,7 +159,7 @@ thanksVideo.addEventListener('play',()=>{
  const ctx=setupAudioMix();
  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
  // Faz uma única transição suave para o volume baixo e mantém esse ganho estável.
- rampMusic(.055,1200);
+ rampMusic(.012,1200);
  keepThemeRunning();
 });
 thanksVideo.addEventListener('playing',keepThemeRunning);
