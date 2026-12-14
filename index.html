@@ -78,7 +78,7 @@ Seu navegador não conseguiu carregar o vídeo.
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
 const thanksVideo=document.getElementById('thanksVideo');
-const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null;
+const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null,audioContext=null,musicGain=null,thanksGain=null,musicSource=null,thanksSource=null;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:4200,label:'Uma lembrança para guardar'},
@@ -93,8 +93,8 @@ const playlist=[
  {type:'video',src:'assets/c43c8c25-eb49-425a-9771-2c11edba35d4.mov',label:'Um último momento da nossa caminhada'},
  {type:'image',src:'assets/13feb4be-4416-43fc-853d-c892c1fe83f0.jpeg',duration:6500,label:'Nossa história, todos juntos'}
 ];
-function setMusic(){if(!fadeInActive)music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
-function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
+function setMusic(){if(!fadeInActive){if(musicGain)musicGain.gain.value=themeVolume;else music.volume=themeVolume}if(music.paused&&playing)music.play().catch(()=>{})}
+function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;const start=Date.now(),duration=6500;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);if(musicGain)musicGain.gain.value=themeVolume*p;else music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;if(musicGain)musicGain.gain.value=themeVolume;else music.volume=themeVolume}},50)}
 function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause()}
 function updatePhotoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='IMG')return;const elapsed=Date.now()-photoStarted;bar.style.width=Math.min(100,elapsed/playlist[index].duration*100)+'%';if(elapsed>=playlist[index].duration){nextItem();return}slideTimer=setTimeout(updatePhotoProgress,80)}
 function updateVideoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='VIDEO')return;if(Number.isFinite(activeMedia.duration)&&activeMedia.duration>0)bar.style.width=(activeMedia.currentTime/activeMedia.duration*100)+'%';if(!activeMedia.paused)slideTimer=setTimeout(updateVideoProgress,100)}
@@ -115,26 +115,49 @@ function showItem(){
 function nextItem(){if(!playing)return;if(index>=playlist.length-1){playing=false;stopCurrent();setMusic();toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}index++;showItem()}
 function startCurrent(){if(!activeMedia){showItem();return}if(activeMedia.tagName==='VIDEO'){activeMedia.play().then(updateVideoProgress).catch(()=>{})}else{photoStarted=Date.now()-photoElapsed;updatePhotoProgress()}}
 document.getElementById('start').addEventListener('click',()=>{
- gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';music.volume=0;fadeInMusic();showItem();
+ gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume();music.volume=1;if(musicGain)musicGain.gain.value=0;fadeInMusic();showItem();
 });
 toggle.addEventListener('click',()=>{
  if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{});if(index>=playlist.length-1){index=0;showItem()}else startCurrent()}
  else{playing=false;clearTimeout(slideTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();else if(activeMedia&&activeMedia.tagName==='IMG')photoElapsed=Date.now()-photoStarted;toggle.textContent='Continuar'}
 });
 next.addEventListener('click',()=>{if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{})}nextItem()});
-function rampMusic(target,duration=700){
- clearInterval(musicRampTimer);
- const startVolume=music.volume,startTime=Date.now();
- musicRampTimer=setInterval(()=>{
-  const progress=Math.min(1,(Date.now()-startTime)/duration);
-  music.volume=startVolume+(target-startVolume)*progress;
-  if(progress>=1){clearInterval(musicRampTimer);music.volume=target}
- },40);
+function setupAudioMix(){
+ if(audioContext)return audioContext;
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return null;
+ audioContext=new AudioCtx();
+ musicSource=audioContext.createMediaElementSource(music);
+ thanksSource=audioContext.createMediaElementSource(thanksVideo);
+ musicGain=audioContext.createGain();thanksGain=audioContext.createGain();
+ musicGain.gain.value=themeVolume;thanksGain.gain.value=1;
+ musicSource.connect(musicGain).connect(audioContext.destination);
+ thanksSource.connect(thanksGain).connect(audioContext.destination);
+ return audioContext;
 }
-thanksVideo.addEventListener('play',()=>{if(music.paused){music.volume=.12;music.play().then(()=>rampMusic(.28)).catch(()=>{})}else{rampMusic(.28)}});
-function restoreTheme(){rampMusic(themeVolume)}
+function rampMusic(target,duration=900){
+ if(!musicGain){music.volume=target;return}
+ const now=audioContext.currentTime;
+ musicGain.gain.cancelScheduledValues(now);
+ musicGain.gain.setValueAtTime(musicGain.gain.value,now);
+ musicGain.gain.linearRampToValueAtTime(target,now+duration/1000);
+}
+function rampThanks(target,duration=500){
+ if(!thanksGain)return;
+ const now=audioContext.currentTime;
+ thanksGain.gain.cancelScheduledValues(now);
+ thanksGain.gain.setValueAtTime(thanksGain.gain.value,now);
+ thanksGain.gain.linearRampToValueAtTime(target,now+duration/1000);
+}
+thanksVideo.addEventListener('play',()=>{
+ const ctx=setupAudioMix();
+ if(ctx&&ctx.state==='suspended')ctx.resume();
+ rampMusic(.07,1200);
+});
+function restoreTheme(){rampMusic(themeVolume,1000)}
+
 thanksVideo.addEventListener('pause',restoreTheme);thanksVideo.addEventListener('ended',restoreTheme);
-function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
+function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=1;if(musicGain)musicGain.gain.value=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
 document.getElementById('finish').addEventListener('click',stopEverything);
 document.getElementById('restart').addEventListener('click',()=>{stopEverything();index=0;photoElapsed=0;activeMedia=null;stage.replaceChildren();bar.style.width='0%';thanksVideo.currentTime=0;music.currentTime=0;gate.hidden=false;journey.hidden=true;window.scrollTo(0,0);toggle.textContent='Pausar'});
 
