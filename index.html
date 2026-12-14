@@ -65,7 +65,7 @@ footer{text-align:center;padding:45px 15px 28px}
 (()=>{
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage'),clip=document.getElementById('clip');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
-const themeVolume=.68,duckVolume=.13;let index=0,playing=false,switching=false,slideTimer=null,raf=null,fadeTimer=null;
+const themeVolume=.68;let index=0,playing=false,switching=false,slideTimer=null,raf=null,fadeTimer=null;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',audio:true,label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:3800,label:'Uma lembrança para guardar'},
@@ -76,7 +76,7 @@ const playlist=[
  {type:'video',src:'assets/0172af88-6529-4070-bec4-8b6275ac8855.mov',audio:false,label:'Mais um capítulo'},
  {type:'image',src:'assets/8e3c0278-ae7a-4f81-9f52-4975489e262f.jpeg',duration:3800,label:'Uma história construída juntos'}
 ];
-function setMusic(target){clearInterval(fadeTimer);fadeTimer=setInterval(()=>{let d=target-music.volume;if(Math.abs(d)<.015){music.volume=target;clearInterval(fadeTimer)}else music.volume+=Math.sign(d)*.015},45)}
+function setMusic(){music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
 function stopSlide(){clearTimeout(slideTimer);cancelAnimationFrame(raf);switching=true;clip.pause();switching=false}
 function updateProgress(){if(!playing)return;if(!clip.paused&&Number.isFinite(clip.duration)&&clip.duration){bar.style.width=(clip.currentTime/clip.duration*100)+'%';raf=requestAnimationFrame(updateProgress)}}
 function showItem(){
@@ -84,21 +84,21 @@ function showItem(){
  setTimeout(()=>{
   stage.replaceChildren();bar.style.width='0%';counter.textContent=(index+1)+' / '+playlist.length+' · '+item.label;
   if(item.type==='video'){
-   clip.removeAttribute('src');clip.src=item.src;clip.controls=true;clip.playsInline=true;clip.preload='auto';clip.muted=false;stage.appendChild(clip);
-   setMusic(item.audio?duckVolume:themeVolume);
+   clip.removeAttribute('src');clip.src=item.src;clip.controls=false;clip.playsInline=true;clip.preload='auto';clip.muted=true;clip.volume=0;stage.appendChild(clip);
+   setMusic();
    if(playing){clip.play().then(()=>updateProgress()).catch(()=>{toggle.textContent='Reproduzir';playing=false;document.getElementById('status').textContent='Toque em Reproduzir para continuar a retrospectiva.'})}
   }else{
-   setMusic(themeVolume);const img=document.createElement('img');img.src=item.src;img.alt=item.label;stage.appendChild(img);
+   setMusic();const img=document.createElement('img');img.src=item.src;img.alt=item.label;stage.appendChild(img);
    if(playing){let elapsed=0;const start=Date.now();const tick=()=>{if(!playing)return;elapsed=Date.now()-start;bar.style.width=Math.min(100,elapsed/item.duration*100)+'%';if(elapsed>=item.duration)nextItem();else slideTimer=setTimeout(tick,100)};tick()}
   }
   stage.classList.remove('fade');
  },420);
 }
-function nextItem(){if(!playing)return;index++;if(index>=playlist.length){playing=false;stopSlide();setMusic(themeVolume);toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}showItem()}
+function nextItem(){if(!playing)return;index++;if(index>=playlist.length){playing=false;stopSlide();setMusic();toggle.textContent='Rever retrospectiva';counter.textContent='Fim da nossa jornada · Toque para rever';bar.style.width='100%';return}showItem()}
 clip.addEventListener('ended',nextItem);
 clip.addEventListener('timeupdate',()=>{if(clip.duration)bar.style.width=(clip.currentTime/clip.duration*100)+'%'});
 clip.addEventListener('pause',()=>{if(playing&&!switching&&clip.currentTime>0&&!clip.ended){playing=false;clearTimeout(slideTimer);toggle.textContent='Continuar';setMusic(themeVolume)}});
-clip.addEventListener('play',()=>{if(playing){toggle.textContent='Pausar';setMusic(playlist[index].audio?duckVolume:themeVolume);updateProgress()}});
+clip.addEventListener('play',()=>{if(playing){toggle.textContent='Pausar';setMusic();updateProgress()}});
 document.getElementById('start').addEventListener('click',async()=>{
  gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';
  try{await music.play()}catch(e){document.getElementById('status').textContent='A trilha não iniciou automaticamente. Toque em Reproduzir.'}
