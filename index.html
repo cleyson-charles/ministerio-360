@@ -76,7 +76,8 @@ const playlist=[
  {type:'video',src:'assets/0172af88-6529-4070-bec4-8b6275ac8855.mov',audio:false,label:'Mais um capítulo'},
  {type:'image',src:'assets/8e3c0278-ae7a-4f81-9f52-4975489e262f.jpeg',duration:3800,label:'Uma história construída juntos'}
 ];
-function setMusic(){if(music.paused&&playing)music.play().catch(()=>{});if(!fadeInActive)music.volume=themeVolume}\nfunction fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const duration=4200,started=Date.now();fadeTimer=setInterval(()=>{const progress=Math.min(1,(Date.now()-started)/duration);music.volume=themeVolume*progress;if(progress>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
+function setMusic(){if(music.paused&&playing)music.play().catch(()=>{});if(!fadeInActive)music.volume=themeVolume}
+function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const duration=4200,started=Date.now();fadeTimer=setInterval(()=>{const progress=Math.min(1,(Date.now()-started)/duration);music.volume=themeVolume*progress;if(progress>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
 function stopSlide(){clearTimeout(slideTimer);cancelAnimationFrame(raf);switching=true;clip.pause();switching=false}
 function updateProgress(){if(!playing)return;if(!clip.paused&&Number.isFinite(clip.duration)&&clip.duration){bar.style.width=(clip.currentTime/clip.duration*100)+'%';raf=requestAnimationFrame(updateProgress)}}
 function showItem(){
@@ -98,10 +99,13 @@ function nextItem(){if(!playing)return;index++;if(index>=playlist.length){playin
 clip.addEventListener('ended',nextItem);
 clip.addEventListener('timeupdate',()=>{if(clip.duration)bar.style.width=(clip.currentTime/clip.duration*100)+'%'});
 clip.addEventListener('play',()=>{if(playing){toggle.textContent='Pausar';setMusic();updateProgress()}});
-document.getElementById('start').addEventListener('click',async()=>{
+document.getElementById('start').addEventListener('click',()=>{
  gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);playing=true;toggle.textContent='Pausar';
- try{await music.play()}catch(e){document.getElementById('status').textContent='A trilha não iniciou automaticamente. Toque em Reproduzir.'}
- music.volume=themeVolume;showItem();
+ music.volume=0;
+ const startPromise=music.play();
+ fadeInMusic();
+ showItem();
+ startPromise.catch(()=>{document.getElementById('status').textContent='Toque em Reproduzir para iniciar a trilha.'});
 });
 toggle.addEventListener('click',async()=>{
  if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{});const item=playlist[index];if(item.type==='video'){if(clip.ended)clip.currentTime=0;clip.play().catch(()=>{})}else showItem()}
