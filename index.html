@@ -64,7 +64,9 @@ footer{text-align:center;padding:45px 15px 28px}
 <video id="thanksVideo" class="thanks-player" controlslist="nodownload noplaybackrate" playsinline webkit-playsinline preload="metadata" poster="">
 <source src="assets/IMG_3330_audio_amplificado.mov" type="video/quicktime">
 Seu navegador não conseguiu carregar o vídeo.
-</video>\n<div class="thanks-ending" id="thanksEnding" aria-live="polite"><span>Ministério 360</span></div>\n<button id="thanksToggle" type="button" style="margin-top:12px;border:1px solid #bca98e;background:#1b1d20;color:#f4f1eb;border-radius:28px;padding:12px 20px;font:14px Arial,sans-serif">▶ Reproduzir mensagem</button>
+</video>
+<div class="thanks-ending" id="thanksEnding" aria-live="polite"><span>Ministério 360</span></div>
+<button id="thanksToggle" type="button" style="margin-top:12px;border:1px solid #bca98e;background:#1b1d20;color:#f4f1eb;border-radius:28px;padding:12px 20px;font:14px Arial,sans-serif">▶ Reproduzir mensagem</button>
 <p class="video-note">Com carinho, para fazer parte desta lembrança.</p>
 </div>
 </section>
@@ -156,7 +158,8 @@ thanksVideo.addEventListener('play',()=>{
 });
 function restoreTheme(){rampMusic(themeVolume,2800)}
 
-const thanksToggle=document.getElementById('thanksToggle');\nconst thanksEnding=document.getElementById('thanksEnding');
+const thanksToggle=document.getElementById('thanksToggle');
+const thanksEnding=document.getElementById('thanksEnding');
 thanksToggle.addEventListener('click',()=>{
  if(thanksVideo.paused){thanksVideo.classList.remove('closing');thanksEnding.classList.remove('visible');setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume();rampMusic(.018,900);thanksVideo.play().then(()=>{thanksToggle.textContent='Ⅱ Pausar mensagem'}).catch(()=>{thanksToggle.textContent='▶ Reproduzir mensagem'})}
  else{thanksVideo.pause();thanksToggle.textContent='▶ Continuar mensagem'}
