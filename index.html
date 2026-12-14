@@ -152,6 +152,8 @@ function keepThemeRunning(){
 
 thanksVideo.addEventListener('play',()=>{
  musicShouldRun=true;
+ // Mantém a trilha discreta durante toda a mensagem, sem processar o áudio do vídeo.
+ rampMusic(.055,1200);
  const ctx=setupAudioMix();
  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
  keepThemeRunning();
@@ -179,6 +181,8 @@ thanksVideo.addEventListener('click',()=>{
 });
 thanksVideo.addEventListener('pause',()=>{if(!thanksVideo.ended){thanksToggle.textContent='▶ Continuar mensagem'}});
 thanksVideo.addEventListener('ended',()=>{
+ // A trilha só volta a subir depois que a fala termina.
+ rampMusic(themeVolume,5200);
  thanksToggle.textContent='↻ Rever mensagem';
  thanksVideo.classList.add('closing');
  clearTimeout(endingTimer);
