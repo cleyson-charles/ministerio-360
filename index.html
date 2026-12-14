@@ -80,7 +80,7 @@ const playlist=[
 ];
 function setMusic(){if(!fadeInActive)music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
 function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const start=Date.now(),duration=4200;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
-function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO'){activeMedia.pause();activeMedia.removeAttribute('src');activeMedia.load()}}
+function stopCurrent(){clearTimeout(slideTimer);clearTimeout(transitionTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause()}
 function updatePhotoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='IMG')return;const elapsed=Date.now()-photoStarted;bar.style.width=Math.min(100,elapsed/playlist[index].duration*100)+'%';if(elapsed>=playlist[index].duration){nextItem();return}slideTimer=setTimeout(updatePhotoProgress,80)}
 function updateVideoProgress(){if(!playing||!activeMedia||activeMedia.tagName!=='VIDEO')return;if(Number.isFinite(activeMedia.duration)&&activeMedia.duration>0)bar.style.width=(activeMedia.currentTime/activeMedia.duration*100)+'%';if(!activeMedia.paused)slideTimer=setTimeout(updateVideoProgress,100)}
 function showItem(){
@@ -93,7 +93,7 @@ function showItem(){
  }
  stage.appendChild(media);activeMedia=media;setMusic();
  requestAnimationFrame(()=>requestAnimationFrame(()=>media.classList.add('active')));
- if(old&&old!==media){old.classList.remove('active');transitionTimer=setTimeout(()=>{if(old.parentNode===stage)old.remove()},transitionMs+100)}
+ if(old&&old!==media){old.classList.remove('active');transitionTimer=setTimeout(()=>{if(old.parentNode===stage){if(old.tagName==='VIDEO'){old.removeAttribute('src');old.load()}old.remove()}},transitionMs+100)}
  if(playing&&item.type==='video'){media.play().then(updateVideoProgress).catch(()=>{toggle.textContent='Reproduzir';playing=false;document.getElementById('status').textContent='Toque em Continuar para retomar a retrospectiva.'})}
  else if(playing&&item.type==='image'){photoStarted=Date.now();photoElapsed=0;updatePhotoProgress()}
 }
