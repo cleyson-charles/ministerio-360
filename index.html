@@ -61,10 +61,11 @@ footer{text-align:center;padding:45px 15px 28px}
 <div class="thanks-video">
 <div class="eyebrow">Uma mensagem especial</div><h2>Uma mensagem de agradecimento ao Ministério 360.</h2>
 <p class="intro">Porque toda história bonita merece ser celebrada — e todo caminho compartilhado merece um agradecimento especial.</p>
-<video id="thanksVideo" class="thanks-player" controls playsinline preload="metadata" poster="">
+<video id="thanksVideo" class="thanks-player" controlslist="nodownload noplaybackrate" playsinline webkit-playsinline preload="metadata" poster="">
 <source src="assets/IMG_3330_audio_amplificado.mov" type="video/quicktime">
 Seu navegador não conseguiu carregar o vídeo.
 </video>
+<button id="thanksToggle" type="button" style="margin-top:12px;border:1px solid #bca98e;background:#1b1d20;color:#f4f1eb;border-radius:28px;padding:12px 20px;font:14px Arial,sans-serif">▶ Reproduzir mensagem</button>
 <p class="video-note">Com carinho, para fazer parte desta lembrança.</p>
 </div>
 </section>
@@ -152,11 +153,21 @@ function rampThanks(target,duration=500){
 thanksVideo.addEventListener('play',()=>{
  const ctx=setupAudioMix();
  if(ctx&&ctx.state==='suspended')ctx.resume();
- rampMusic(.07,1200);
+ rampMusic(.042,1200);
 });
 function restoreTheme(){rampMusic(themeVolume,1000)}
 
-thanksVideo.addEventListener('pause',restoreTheme);thanksVideo.addEventListener('ended',restoreTheme);
+const thanksToggle=document.getElementById('thanksToggle');
+thanksToggle.addEventListener('click',()=>{
+ if(thanksVideo.paused){setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume();thanksVideo.play().then(()=>{thanksToggle.textContent='Ⅱ Pausar mensagem'}).catch(()=>{thanksToggle.textContent='▶ Reproduzir mensagem'})}
+ else{thanksVideo.pause();thanksToggle.textContent='▶ Continuar mensagem'}
+});
+thanksVideo.addEventListener('click',()=>{
+ if(thanksVideo.paused){thanksVideo.play().then(()=>{thanksToggle.textContent='Ⅱ Pausar mensagem'}).catch(()=>{})}
+ else{thanksVideo.pause();thanksToggle.textContent='▶ Continuar mensagem'}
+});
+thanksVideo.addEventListener('pause',()=>{restoreTheme();thanksToggle.textContent='▶ Continuar mensagem'});
+thanksVideo.addEventListener('ended',()=>{restoreTheme();thanksToggle.textContent='↻ Rever mensagem'});
 function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=1;if(musicGain)musicGain.gain.value=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
 document.getElementById('finish').addEventListener('click',stopEverything);
 document.getElementById('restart').addEventListener('click',()=>{stopEverything();index=0;photoElapsed=0;activeMedia=null;stage.replaceChildren();bar.style.width='0%';thanksVideo.currentTime=0;music.currentTime=0;gate.hidden=false;journey.hidden=true;window.scrollTo(0,0);toggle.textContent='Pausar'});
