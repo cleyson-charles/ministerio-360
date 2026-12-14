@@ -189,6 +189,8 @@ thanksVideo.addEventListener('ended',()=>{
  clearTimeout(endingTimer);
  endingTimer=setTimeout(()=>{
   thanksEnding.classList.add('visible');
+  // Mantém a tela final por alguns segundos e depois libera a página para rolar até a mensagem seguinte.
+  setTimeout(()=>thanksEnding.classList.remove('visible'),4500);
  },2600);
 });
 function stopEverything(){musicShouldRun=false;clearTimeout(endingTimer);playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=1;if(musicGain)musicGain.gain.value=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
