@@ -30,6 +30,8 @@ section{padding:48px 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(32
 .controls{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 12px 16px}.controls button{border:1px solid #777064;background:#1b1d20;color:var(--ink);border-radius:30px;padding:10px 17px;font:13px Arial,sans-serif}
 .message{max-width:680px}.quote{font-size:clamp(23px,4vw,34px);line-height:1.45;color:#e8dfd1}
 .spotify{display:inline-block;margin-top:12px;color:#1ed760;border:1px solid #1ed760;border-radius:25px;padding:11px 19px;text-decoration:none;font:14px Arial,sans-serif}
+.thanks-video{margin-top:26px}.thanks-player{display:block;width:100%;max-height:70vh;background:#050506;border:1px solid var(--line);border-radius:10px;margin-top:18px}.video-note{font-size:12px}
+.end-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px auto 0}.end-actions button{border:1px solid #bca98e;background:#1b1d20;color:var(--ink);border-radius:28px;padding:13px 22px;font:14px Arial,sans-serif}.end-actions button.primary{background:linear-gradient(135deg,#ead8bb,#c9aa7e);color:#171717;border-color:#e6cda7}
 footer{text-align:center;padding:45px 15px 28px}
 @media(max-width:600px){.gate-disc{right:-62%;top:12%;width:112vw;opacity:.15}.hero{min-height:54vh;padding:45px 7%}.stage{height:58vh;min-height:300px}.stage video,.stage img{object-fit:contain}main{padding:14px 16px}section{padding:40px 0}}
 </style>
@@ -56,17 +58,26 @@ footer{text-align:center;padding:45px 15px 28px}
 </div></section>
 <section><div class="eyebrow">A nossa trilha</div><h2>A música que acompanha essa história.</h2>
 <p class="intro">A trilha tema continua ao longo da retrospectiva. Quando um vídeo tem áudio próprio, a música de fundo abaixa para deixar esse registro ser ouvido.</p>
-<a class="spotify" href="https://open.spotify.com/track/0eoK5ON5eOsThNl3oFmmWY" target="_blank" rel="noopener">Ouvir também no Spotify ↗</a>
+<div class="thanks-video">
+<div class="eyebrow">Uma mensagem especial</div><h2>Uma palavra de agradecimento.</h2>
+<p class="intro">Em breve, uma mensagem em vídeo para agradecer por este ano, pelas músicas e pela confiança.</p>
+<video id="thanksVideo" class="thanks-player" controls playsinline preload="metadata" poster="">
+<source src="assets/video-agradecimento.mp4" type="video/mp4">
+Seu navegador não conseguiu carregar o vídeo.
+</video>
+<p class="video-note">Este espaço receberá seu vídeo de agradecimento quando você gravá-lo.</p>
+</div>
 </section>
 <section><div class="eyebrow">Uma mensagem</div><h2>Antes de encerrar...</h2>
 <p class="quote">“Cada ensaio, cada desafio e cada conquista fizeram parte de uma história que construímos juntos.”</p>
 <p>Que a música continue nos lembrando de tudo o que vivemos e de tudo o que ainda podemos construir.</p></section>
-<footer><div class="eyebrow">Ministério 360</div><p>Nossa Jornada Musical · Uma lembrança para guardar.</p></footer>
+<footer><div class="eyebrow">Ministério 360</div><p>Nossa Jornada Musical · Uma lembrança para guardar.</p><div class="end-actions"><button id="finish" type="button">Encerrar e parar música</button><button class="primary" id="restart" type="button">Recomeçar jornada ↻</button></div></footer>
 </main></div>
 <script>
 (()=>{
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
+const thanksVideo=document.getElementById('thanksVideo');
 const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
@@ -107,6 +118,13 @@ toggle.addEventListener('click',()=>{
  else{playing=false;clearTimeout(slideTimer);if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();else if(activeMedia&&activeMedia.tagName==='IMG')photoElapsed=Date.now()-photoStarted;toggle.textContent='Continuar'}
 });
 next.addEventListener('click',()=>{if(!playing){playing=true;toggle.textContent='Pausar';if(music.paused)music.play().catch(()=>{})}nextItem()});
+thanksVideo.addEventListener('play',()=>{music.volume=.12;if(music.paused)music.play().catch(()=>{})});
+function restoreTheme(){music.volume=themeVolume}
+thanksVideo.addEventListener('pause',restoreTheme);thanksVideo.addEventListener('ended',restoreTheme);
+function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
+document.getElementById('finish').addEventListener('click',stopEverything);
+document.getElementById('restart').addEventListener('click',()=>{stopEverything();index=0;photoElapsed=0;activeMedia=null;stage.replaceChildren();bar.style.width='0%';thanksVideo.currentTime=0;music.currentTime=0;gate.hidden=false;journey.hidden=true;window.scrollTo(0,0);toggle.textContent='Pausar'});
+
 })();
 </script>
 </body></html>
