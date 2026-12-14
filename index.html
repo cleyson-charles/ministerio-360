@@ -89,7 +89,9 @@ const playlist=[
  {type:'video',src:'assets/0172af88-6529-4070-bec4-8b6275ac8855.mov',label:'Mais um capítulo'},
  {type:'image',src:'assets/8e3c0278-ae7a-4f81-9f52-4975489e262f.jpeg',duration:4200,label:'Uma história construída juntos'},
  {type:'video',src:'assets/4238c6b7-049a-400a-ab17-c4bae9456037.mov',label:'Mais um momento especial'},
- {type:'image',src:'assets/a005102a-c0d6-4d54-822b-673118f7c0e2.jpeg',duration:4200,label:'Mais uma lembrança para guardar'}
+ {type:'image',src:'assets/a005102a-c0d6-4d54-822b-673118f7c0e2.jpeg',duration:4200,label:'Mais uma lembrança para guardar'},
+ {type:'video',src:'assets/c43c8c25-eb49-425a-9771-2c11edba35d4.mov',label:'Um último momento da nossa caminhada'},
+ {type:'image',src:'assets/13feb4be-4416-43fc-853d-c892c1fe83f0.jpeg',duration:6500,label:'Nossa história, todos juntos'}
 ];
 function setMusic(){if(!fadeInActive)music.volume=themeVolume;if(music.paused&&playing)music.play().catch(()=>{})}
 function fadeInMusic(){clearInterval(fadeTimer);fadeInActive=true;music.volume=0;const start=Date.now(),duration=4200;fadeTimer=setInterval(()=>{const p=Math.min(1,(Date.now()-start)/duration);music.volume=themeVolume*p;if(p>=1){clearInterval(fadeTimer);fadeInActive=false;music.volume=themeVolume}},50)}
