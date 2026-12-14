@@ -30,7 +30,7 @@ section{padding:48px 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(32
 .controls{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 12px 16px}.controls button{border:1px solid #777064;background:#1b1d20;color:var(--ink);border-radius:30px;padding:10px 17px;font:13px Arial,sans-serif}
 .message{max-width:680px}.quote{font-size:clamp(23px,4vw,34px);line-height:1.45;color:#e8dfd1}
 .spotify{display:inline-block;margin-top:12px;color:#1ed760;border:1px solid #1ed760;border-radius:25px;padding:11px 19px;text-decoration:none;font:14px Arial,sans-serif}
-.thanks-video{margin-top:26px}.thanks-player{display:block;width:100%;max-height:70vh;background:#050506;border:1px solid var(--line);border-radius:10px;margin-top:18px}.video-note{font-size:12px}
+.thanks-video{margin-top:26px}.thanks-player{display:block;width:100%;max-height:70vh;background:#050506;border:1px solid var(--line);border-radius:10px;margin-top:18px;transform:scale(1);transform-origin:center;transition:transform 2.4s ease,opacity 2.4s ease}.thanks-player.closing{transform:scale(1.13);opacity:0}.video-note{font-size:12px}
 .end-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px auto 0}.end-actions button{border:1px solid #bca98e;background:#1b1d20;color:var(--ink);border-radius:28px;padding:13px 22px;font:14px Arial,sans-serif}.end-actions button.primary{background:linear-gradient(135deg,#ead8bb,#c9aa7e);color:#171717;border-color:#e6cda7}
 footer{text-align:center;padding:45px 15px 28px}
 @media(max-width:600px){.gate-disc{right:-62%;top:12%;width:112vw;opacity:.15}.hero{min-height:54vh;padding:45px 7%}.stage{height:58vh;min-height:300px}.stage video,.stage img{object-fit:contain}main{padding:14px 16px}section{padding:40px 0}}
@@ -153,21 +153,21 @@ function rampThanks(target,duration=500){
 thanksVideo.addEventListener('play',()=>{
  const ctx=setupAudioMix();
  if(ctx&&ctx.state==='suspended')ctx.resume();
- rampMusic(.042,1200);
+ rampMusic(.018,900);
 });
-function restoreTheme(){rampMusic(themeVolume,1000)}
+function restoreTheme(){rampMusic(themeVolume,2800)}
 
 const thanksToggle=document.getElementById('thanksToggle');
 thanksToggle.addEventListener('click',()=>{
- if(thanksVideo.paused){setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume();thanksVideo.play().then(()=>{thanksToggle.textContent='Ⅱ Pausar mensagem'}).catch(()=>{thanksToggle.textContent='▶ Reproduzir mensagem'})}
+ if(thanksVideo.paused){thanksVideo.classList.remove('closing');setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume();rampMusic(.018,900);thanksVideo.play().then(()=>{thanksToggle.textContent='Ⅱ Pausar mensagem'}).catch(()=>{thanksToggle.textContent='▶ Reproduzir mensagem'})}
  else{thanksVideo.pause();thanksToggle.textContent='▶ Continuar mensagem'}
 });
 thanksVideo.addEventListener('click',()=>{
  if(thanksVideo.paused){thanksVideo.play().then(()=>{thanksToggle.textContent='Ⅱ Pausar mensagem'}).catch(()=>{})}
  else{thanksVideo.pause();thanksToggle.textContent='▶ Continuar mensagem'}
 });
-thanksVideo.addEventListener('pause',()=>{restoreTheme();thanksToggle.textContent='▶ Continuar mensagem'});
-thanksVideo.addEventListener('ended',()=>{restoreTheme();thanksToggle.textContent='↻ Rever mensagem'});
+thanksVideo.addEventListener('pause',()=>{if(!thanksVideo.ended){restoreTheme();thanksToggle.textContent='▶ Continuar mensagem'}});
+thanksVideo.addEventListener('ended',()=>{restoreTheme();thanksToggle.textContent='↻ Rever mensagem';thanksVideo.classList.add('closing')});
 function stopEverything(){playing=false;clearTimeout(slideTimer);clearTimeout(transitionTimer);clearInterval(fadeTimer);fadeInActive=false;if(activeMedia&&activeMedia.tagName==='VIDEO')activeMedia.pause();thanksVideo.pause();music.pause();music.currentTime=0;music.volume=1;if(musicGain)musicGain.gain.value=themeVolume;toggle.textContent='Continuar';counter.textContent='Jornada encerrada · Obrigado por fazer parte dessa história.'}
 document.getElementById('finish').addEventListener('click',stopEverything);
 document.getElementById('restart').addEventListener('click',()=>{stopEverything();index=0;photoElapsed=0;activeMedia=null;stage.replaceChildren();bar.style.width='0%';thanksVideo.currentTime=0;music.currentTime=0;gate.hidden=false;journey.hidden=true;window.scrollTo(0,0);toggle.textContent='Pausar'});
