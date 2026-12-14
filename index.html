@@ -144,14 +144,6 @@ function rampMusic(target,duration=900){
  musicGain.gain.setValueAtTime(musicGain.gain.value,now);
  musicGain.gain.linearRampToValueAtTime(target,now+duration/1000);
 }
-function holdSpeechMusicLow(){
- const lowLevel=.055;
- if(musicGain){
-  if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});
-  const current=musicGain.gain.value;
-  if(Math.abs(current-lowLevel)>.008){const now=audioContext.currentTime;musicGain.gain.cancelScheduledValues(now);musicGain.gain.setValueAtTime(lowLevel,now)}
- }else if(Math.abs(music.volume-lowLevel)>.008){music.volume=lowLevel}
-}
 function keepThemeRunning(){
  if(!musicShouldRun)return;
  if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});
@@ -160,14 +152,16 @@ function keepThemeRunning(){
 
 thanksVideo.addEventListener('play',()=>{
  musicShouldRun=true;
- // Mantém a trilha discreta durante toda a mensagem, sem processar o áudio do vídeo.
- holdSpeechMusicLow();
+ // Cancela qualquer fade-in anterior da retrospectiva para evitar picos na trilha.
+ clearInterval(fadeTimer);
+ fadeInActive=false;
  const ctx=setupAudioMix();
  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+ // Faz uma única transição suave para o volume baixo e mantém esse ganho estável.
+ rampMusic(.055,1200);
  keepThemeRunning();
 });
-thanksVideo.addEventListener('playing',()=>{keepThemeRunning();holdSpeechMusicLow()});
-thanksVideo.addEventListener('timeupdate',()=>{if(!thanksVideo.paused&&!thanksVideo.ended){keepThemeRunning();holdSpeechMusicLow()}});
+thanksVideo.addEventListener('playing',keepThemeRunning);
 music.addEventListener('pause',()=>{if(musicShouldRun&&!music.ended)setTimeout(keepThemeRunning,120)});
 if(audioContext)audioContext.addEventListener('statechange',keepThemeRunning);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepThemeRunning()});
