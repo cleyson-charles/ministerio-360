@@ -80,7 +80,7 @@ Seu navegador não conseguiu carregar o vídeo.
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage');
 const counter=document.getElementById('counter'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
 const thanksVideo=document.getElementById('thanksVideo');
-const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null,audioContext=null,musicGain=null,thanksGain=null,musicSource=null,thanksSource=null,musicShouldRun=false,endingTimer=null;
+const themeVolume=.68,transitionMs=850;let index=0,playing=false,activeMedia=null,slideTimer=null,fadeTimer=null,fadeInActive=false,transitionTimer=null,photoStarted=0,photoElapsed=0,musicRampTimer=null,audioContext=null,musicGain=null,musicSource=null,musicShouldRun=false,endingTimer=null;
 const playlist=[
  {type:'video',src:'assets/2d8ed639-4be7-408e-b891-5d591ad23e11.mp4',label:'Um momento da nossa jornada'},
  {type:'image',src:'assets/6267d297-85a6-4b88-b983-74e1eb33c177.jpeg',duration:4200,label:'Uma lembrança para guardar'},
@@ -130,11 +130,9 @@ function setupAudioMix(){
  if(!AudioCtx)return null;
  audioContext=new AudioCtx();
  musicSource=audioContext.createMediaElementSource(music);
- thanksSource=audioContext.createMediaElementSource(thanksVideo);
- musicGain=audioContext.createGain();thanksGain=audioContext.createGain();
- musicGain.gain.value=themeVolume;thanksGain.gain.value=1;
+ musicGain=audioContext.createGain();
+ musicGain.gain.value=themeVolume;
  musicSource.connect(musicGain).connect(audioContext.destination);
- thanksSource.connect(thanksGain).connect(audioContext.destination);
  return audioContext;
 }
 function rampMusic(target,duration=900){
@@ -150,13 +148,7 @@ function keepThemeRunning(){
  if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});
  if(music.paused)music.play().catch(()=>{});
 }
-function rampThanks(target,duration=500){
- if(!thanksGain)return;
- const now=audioContext.currentTime;
- thanksGain.gain.cancelScheduledValues(now);
- thanksGain.gain.setValueAtTime(thanksGain.gain.value,now);
- thanksGain.gain.linearRampToValueAtTime(target,now+duration/1000);
-}
+
 thanksVideo.addEventListener('play',()=>{
  musicShouldRun=true;
  const ctx=setupAudioMix();
